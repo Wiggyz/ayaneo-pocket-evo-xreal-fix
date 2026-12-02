@@ -3,12 +3,9 @@
 Fixes for three display defects when using **XREAL One Pro+** AR glasses with an **AYANEO
 Pocket EVO** Android handheld over USB-C DisplayPort alt mode.
 
-If your glasses look **dim** on this handheld, go **black the moment you plug the charger
-into the XREAL hub**, or **refuse to stay in 3D mode**, this repository documents the cause
-and the fix for each.
-
-Verified on hardware. The 3D fix and the charging fix are not independent — read
-[the state matrix](#the-three-defects) before applying either.
+All three are caused by how this handheld drives the DisplayPort output, not by a fault in
+the glasses. The 3D defect and the charging defect interact: read the state matrix before
+applying either fix.
 
 ---
 
@@ -19,10 +16,6 @@ Verified on hardware. The 3D fix and the charging fix are not independent — re
 | Mirrored picture is very dark; the glasses' own menu is bright | Always |
 | Glasses go black, buttons stop responding | Charger plugged into the hub |
 | 3D mode turns off and reverts to 2D by itself | Charger plugged in, with an EDID override active |
-
-Search terms this covers: XREAL dim on AYANEO, XREAL One Pro+ low brightness, XREAL black
-screen when charging, XREAL hub charger no display, DisplayPort alt mode charging kills
-display, XREAL 3D mode not working AYANEO Pocket EVO, Snapdragon G3x Gen 2 XREAL.
 
 ---
 
