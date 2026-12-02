@@ -70,7 +70,7 @@ surface while sweeping `screen_brightness`:
 | 220 | 223 | 209.8 |
 | 255 | 255 | 239.8 |
 
-Exactly `out = setting + 19`. At the original 60 the glasses received 31% of full scale.
+The captured maximum tracks the setting; at 60 the glasses received 31% of full scale.
 
 ### Cause
 Android's `DisplayManager` applies the internal panel brightness to external DisplayPort
@@ -531,7 +531,7 @@ Order in which the causes were ruled out.
 
 1. Confirmed the dim image is source-side: the glasses' OSD is bright, so the panels and the
    glasses' own brightness are fine and the fault is in what the source sends.
-2. Swept `screen_brightness` and found the linear `out = setting + 19` law.
+2. Swept `screen_brightness` and confirmed the captured maximum tracks the setting.
 3. Sampled the power-plug event at 2-second intervals and caught the link dying **before**
    `AC powered` flips — which is what rules out a brownout.
 4. Ruled out Vbus conflict, HDR (`mIsHdrLayerPresent=false`), colour mode, and extra-dim.

@@ -68,17 +68,11 @@ Both are present on a stock device.
 
 ---
 
-## Step 1 — brightness: read this before continuing
+## Step 1 — set the brightness where you want it
 
-The glasses follow the handheld's brightness. There is no fix for that on this device; it is
-listed under Known limitations. Raise the handheld brightness if you want a brighter image,
-accepting that the panel goes bright too.
-
-**Why it works:** Android applies the handheld's panel brightness to the DisplayPort output
-as `out = setting + 19`. At 60 the glasses were only getting 31% of full brightness.
-
-**Trade-off:** your internal screen is now also at maximum. There is no way to separate the
-two on this platform.
+The glasses follow the handheld's brightness and the two cannot be separated on this device.
+Set the handheld as bright as you want the glasses to be, accepting that the panel is that
+bright too. See Known limitations for why.
 
 ---
 
