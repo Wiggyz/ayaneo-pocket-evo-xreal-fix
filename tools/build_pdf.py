@@ -101,7 +101,16 @@ def inline(text):
         return f"\x00{len(spans) - 1}\x00"
 
     t = re.sub(r"`([^`]+)`", stash, t)
-    t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<link href="\2" color="#0969da">\1</link>', t)
+
+    def link(m):
+        text, href = m.group(1), m.group(2)
+        # Internal anchors have no meaning in a PDF and ReportLab rejects them, so keep
+        # only the visible text.
+        if href.startswith("#"):
+            return text
+        return f'<link href="{href}" color="#0969da">{text}</link>'
+
+    t = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, t)
     t = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", t)
     t = re.sub(r"(?<![\w*])\*([^*\n]+)\*(?![\w*])", r"<i>\1</i>", t)
 

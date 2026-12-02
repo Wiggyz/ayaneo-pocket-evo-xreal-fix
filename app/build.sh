@@ -53,7 +53,7 @@ PY
 
 echo "== keystore =="
 # Kept in the repo so rebuilds keep the same signing identity and can be
-# installed over each other. Debug key with a well-known password; not a secret.
+# installed over each other. Debug key, password "android".
 if [ ! -f keystore.jks ]; then
     "$KEYTOOL" -genkeypair -keystore keystore.jks \
         -storepass android -keypass android -alias dsh \
