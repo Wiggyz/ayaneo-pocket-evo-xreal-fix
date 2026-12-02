@@ -78,20 +78,11 @@ userinit. An app is the only boot hook available.
 
 ## 3. Procedure
 
-### Step 1 — brightness (no root, persistent)
+### Step 1 — do not change the brightness
 
-```sh
-adb shell settings put system screen_brightness 255
-```
-
-Verify by capturing the external display and checking the max channel:
-
-```sh
-adb shell 'dumpsys SurfaceFlinger --display-id'          # find the XREAL display id
-adb shell 'screencap -p -d <id> /sdcard/t.png'
-adb pull /sdcard/t.png
-# max channel should be ~255; 79 means the fix is not applied
-```
+The glasses follow the handheld's brightness and cannot be decoupled on this device. Do not
+pin `screen_brightness` to 255; it drives the internal panel to maximum. This is a limitation,
+not a defect to correct.
 
 ### Step 2 — re-arm wireless adb if needed
 

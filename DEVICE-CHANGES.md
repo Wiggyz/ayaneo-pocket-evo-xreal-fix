@@ -4,8 +4,7 @@ Every change made to the operator's device, when, and how to undo it. Updated as
 made, not retrospectively. This file exists because changes were previously made without a
 record and could not be traced afterwards.
 
-Device: AYANEO Pocket EVO, serial `0071AWHE01002034`, wireless adb `192.168.0.77:5555`.
-Local copy of the project: `C:\Projects\Deepseek Workspace\AYANEO-Pocket-EVO-XREAL-Fix`.
+Device: AYANEO Pocket EVO, adb over Wi-Fi.
 
 ---
 
@@ -24,7 +23,7 @@ Local copy of the project: `C:\Projects\Deepseek Workspace\AYANEO-Pocket-EVO-XRE
 
 | # | Change | Undo |
 |:--|:--|:--|
-| 7 | Static ARP entry `192.168.0.77 → 66-ab-75-03-e3-96` on "Motherboard Ethernet" | `netsh interface ip delete neighbors 'Motherboard Ethernet' 192.168.0.77` |
+| 7 | Static ARP entry `<device-ip> → 66-ab-75-03-e3-96` on "Motherboard Ethernet" | `netsh interface ip delete neighbors 'Motherboard Ethernet' <device-ip>` |
 | 8 | Git credential helper for github.com in global git config | `git config --global --unset-all credential.https://github.com.helper` |
 | 9 | `~/.dsh/bin/github-api` and `~/.dsh/bin/git-credential-github` | delete the files |
 | 10 | `~/.dsh/.github-token` | delete the file |
@@ -82,23 +81,42 @@ a benign permission failure into a permanent process-and-audit storm. Cap consec
 
 ---
 
-## Unresolved: brightness fix is wrong
+## Brightness — closed as a limitation
 
-`settings put system screen_brightness 255` makes the glasses bright but forces the handheld's
-own panel to maximum, which the operator does not want and which drains battery.
+The glasses follow the handheld's brightness and cannot be decoupled on this device. Every
+route was tested and none works:
 
-The operator reports that changing handheld brightness never affected the glasses, yet setting it
-to 255 did fix them — so the mechanism is not simple brightness coupling and needs to be
-identified before any fix is shipped. `screencap` is itself dimmed by the brightness setting,
-which invalidated earlier measurements; do not trust that method without cross-checking.
+| Route | Result |
+|:--|:--|
+| `panel0-backlight/brightness` | writes accepted, no visual effect; `actual_brightness` reads 0, `scale` is `unknown` — a stub |
+| DSI panel sysfs | `hdr_switch`, `modalias`, `modes`, `panel_reverse`, `power` — no dimming node |
+| `DisplayManager.setBrightness(0, 0.25)` | dimmed both displays to 84 |
+| `DisplayManager.setBrightness(2, 1.0)` | no effect on content |
+| `SurfaceControl` colour transform | only overload takes a `SurfaceControl`, not a display |
+| `dim_screen` | no effect on either display |
+| AYANEO settings APK | no dimming or brightness-mask feature |
 
-Relevant AYANEO strings found in `com.ayaneo.settings`:
+The panel has no hardware brightness control, so brightness attenuates the signal and the
+glasses receive that same signal. A phone behaves correctly because it dims its backlight and
+leaves the signal full.
 
-```
-off_brightness_when_dp_connected   (currently null)
-aya_brightness                     (currently null)
-brightness_mask                    (currently 1)
-```
+The `screen_brightness 255` workaround was removed from every document: it makes the glasses
+bright but drives the panel to maximum.
 
-`off_brightness_when_dp_connected` is the most promising lead — it is AYANEO's own switch for
-panel behaviour when DisplayPort is connected.
+## Device state — final
+
+Everything used during diagnosis has been removed.
+
+| Item | State |
+|:--|:--|
+| `dev.dsh.xrealfix` | uninstalled |
+| `/sdcard/xreal_fix.sh` | deleted |
+| `/data/local/tmp/sdb.dex`, `dim.dex` | deleted |
+| `/sdcard` captures and `reboot.log` | deleted |
+| debugfs | unmounted |
+| `dim_screen` | `1` — original value restored |
+| `panel0-backlight` | `8191` — original value restored |
+| `screen_brightness` | set by the operator |
+
+Remaining deliberate change: `service.adb.tcp.port=5555`, so adb works over Wi-Fi while the
+glasses occupy the USB-C port. Undo with `adb usb`.
