@@ -98,7 +98,23 @@ each time.
 
 ---
 
-## Step 3 — install the app
+## Step 3 — push the fix script
+
+Do this **before** installing the app.
+
+```sh
+adb push ../scripts/xreal_fix.sh /sdcard/xreal_fix.sh
+```
+
+The app runs this file at boot and every 60 seconds. Do not rename it.
+
+Push the script first because the app starts as soon as it is installed and immediately
+tries to run this file. If the script is not there yet, the app retries every 15 seconds
+until it is, which floods the audit log and can restart the device.
+
+---
+
+## Step 4 — install the app
 
 The app is what makes the fix survive reboots. Source and build script are in
 [`../app/`](../app/).
@@ -137,16 +153,6 @@ once.**
 >
 > Do not delete either one. There is no other boot hook on this device — every partition is
 > read-only, so an app is the only option.
-
----
-
-## Step 4 — push the fix script
-
-```sh
-adb push ../scripts/xreal_fix.sh /sdcard/xreal_fix.sh
-```
-
-The app runs this file at boot and every 60 seconds. Do not rename it.
 
 ---
 

@@ -93,12 +93,16 @@ adb -s <serial> tcpip 5555
 adb connect <ip>:5555
 ```
 
-### Step 3 — install the app and open it once
+### Step 3 — push the script, then install the app
+
+Order matters. The app runs its shell command the moment it starts, and its failure path
+retries every 15 seconds with no exit condition. Installing it before the script exists puts
+it in that retry loop, which floods the audit log and has restarted the device.
 
 ```sh
+adb push scripts/xreal_fix.sh /sdcard/xreal_fix.sh        # FIRST
 adb install -r app/build/xrealfix.apk
-adb shell am start -n dev.dsh.xrealfix/.MainActivity     # REQUIRED ONCE
-adb push scripts/xreal_fix.sh /sdcard/xreal_fix.sh
+adb shell am start -n dev.dsh.xrealfix/.MainActivity      # REQUIRED ONCE
 ```
 
 Opening `MainActivity` clears `stopped=true`; without it Android never delivers
