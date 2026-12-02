@@ -68,15 +68,11 @@ Both are present on a stock device.
 
 ---
 
-## Step 1 — fix the brightness
+## Step 1 — brightness: read this before continuing
 
-No root required. With the glasses connected:
-
-```sh
-adb shell settings put system screen_brightness 255
-```
-
-This is a stored Android setting and survives reboots.
+The glasses follow the handheld's brightness. There is no fix for that on this device; it is
+listed under Known limitations. Raise the handheld brightness if you want a brighter image,
+accepting that the panel goes bright too.
 
 **Why it works:** Android applies the handheld's panel brightness to the DisplayPort output
 as `out = setting + 19`. At 60 the glasses were only getting 31% of full brightness.
@@ -244,12 +240,10 @@ The bundled app does not force hotplugs; it only writes the EDID. Remove any lef
 adb shell 'rm -f /data/local/tmp/xreal_heal.sh /sdcard/xreal_heal.sh'
 ```
 
-### The image is dim again
+### The image is dim
 
-```sh
-adb shell 'settings get system screen_brightness'    # want 255
-adb shell 'settings put system screen_brightness 255'
-```
+The glasses track the handheld's brightness and cannot be separated from it. Raise the
+handheld brightness; see Known limitations.
 
 ### `cat /sys/class/drm/card0-DP-1/edid` returns 0 bytes
 
@@ -269,7 +263,7 @@ powered down. This is also normal when no glasses are connected.
 ## How to undo everything
 
 ```sh
-# restore the dim image
+# restore the previous brightness
 adb shell settings put system screen_brightness 60
 
 # remove the app

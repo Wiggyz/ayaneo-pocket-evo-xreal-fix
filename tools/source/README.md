@@ -40,14 +40,11 @@ Without an override, 3D works normally.
 
 ## The fixes
 
-**1. Brightness** — one Android setting, no root:
+**1. Brightness — not fixed; see the limitation below.**
 
-```sh
-settings put system screen_brightness 255
-```
-
-Android computes the DP output as `out = screen_brightness + 19`, so at 60 the glasses
-received only 79 of 255.
+The handheld's brightness and the glasses' brightness cannot be separated on this device.
+Raising the handheld to maximum makes the glasses bright, but it also puts the internal
+panel at maximum, which drains the battery.
 
 **2 & 3. Charging, display and 3D together** — pre-load a valid **60 Hz** EDID into the
 driver's DisplayPort override so the failing AUX read no longer matters, plus one
@@ -90,6 +87,12 @@ Confirmed across a full reboot with hub, charger and glasses all connected.
 ---
 
 ## Known limitation
+
+**The glasses follow the handheld's brightness.** Android attenuates the DisplayPort signal
+by the internal panel's brightness, and this device has no independent panel brightness
+control: the backlight node is a stub (`actual_brightness` reads 0) and the DSI panel
+exposes no dimming node. Setting the handheld to maximum makes the glasses bright but also
+puts the panel at maximum. There is no exposed interface that separates the two.
 
 **2D runs at 60 Hz rather than 90 Hz.** The glasses present a 60 Hz-only EDID in 3D, and one
 EDID must serve both modes. Restoring 90 Hz in 2D would require a reliable 3D detector;

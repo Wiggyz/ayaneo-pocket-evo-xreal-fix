@@ -77,12 +77,23 @@ Android's `DisplayManager` applies the internal panel brightness to external Dis
 outputs. This is platform behaviour rather than an AYANEO change; it is noticeable here
 because the internal panel is typically set well below maximum.
 
-### Fix
-```sh
-settings put system screen_brightness 255
-```
+### Not fixable on this device
+Raising `screen_brightness` to 255 makes the glasses bright, but it drives the internal
+panel to maximum as well. The two cannot be separated:
 
-Persists across reboots on its own. No root required.
+| Route tested | Result |
+|---|---|
+| `panel0-backlight/brightness` | writes accepted, no visual effect; `actual_brightness` reads 0, `scale` is `unknown` — a stub |
+| DSI panel sysfs | `hdr_switch`, `modalias`, `modes`, `panel_reverse`, `power` — no dimming node |
+| `DisplayManager.setBrightness(0, 0.25)` | dimmed both displays to 84 |
+| `DisplayManager.setBrightness(2, 1.0)` | no effect on content |
+| `SurfaceControl` colour transform | only overload takes a `SurfaceControl`, not a display |
+| `dim_screen` | no effect on either display |
+| AYANEO settings APK | no dimming or brightness-mask feature |
+
+The panel has no hardware brightness control, so brightness is applied by attenuating the
+signal, and the glasses receive that same attenuated signal. Documented as a limitation
+rather than shipped as a fix.
 
 ### Ruled out
 `dim_screen=1` and `display_color_mode=256` are vendor-correct and unrelated; the linear
