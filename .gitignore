@@ -1,0 +1,8 @@
+app/obj/
+app/dex/
+app/build/*.apk
+app/build/unsigned.apk
+app/build/withdex.apk
+app/build/aligned.apk
+*.log
+__pycache__/
